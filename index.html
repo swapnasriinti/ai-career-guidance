@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>-AI-Powered Career & Skill Planner</title>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Chart.js CDN for interactive visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Lucide Icons CDN for beautiful icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="compass"></i>
+        </div>
+        <span class="brand-name">AeroCareer</span>
+      </div>
+
+      <nav class="nav-menu">
+        <li class="nav-item">
+          <a href="#" class="nav-link active" data-target="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-target="assessment">
+            <i data-lucide="clipboard-check"></i>
+            <span>Skill Assessment</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-target="recommendations">
+            <i data-lucide="sparkles"></i>
+            <span>Career Matches</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-target="roadmap">
+            <i data-lucide="map"></i>
+            <span>Learning Roadmap</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-target="trends">
+            <i data-lucide="trending-up"></i>
+            <span>Market Trends</span>
+          </a>
+        </li>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-badge">
+          <div class="avatar">
+            <div class="avatar-inner" id="userAvatar">ST</div>
+          </div>
+          <div class="user-info">
+            <span class="user-name" id="profileName">Student Pilot</span>
+            <span class="user-tag" id="profileMajor">Unassigned</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main View Container -->
+    <main class="main-content">
+
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="dashboard" class="content-section active">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Welcome back, <span id="dashWelcomeName">Student</span>!</h1>
+            <p class="section-subtitle">Here is an overview of your skill profile, matching career paths, and roadmap
+              progress.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i data-lucide="badge-check"></i>
+            </div>
+            <div>
+              <div class="stat-value" id="dashProfileProgress">0%</div>
+              <div class="stat-label">Assessment Progress</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i data-lucide="award"></i>
+            </div>
+            <div>
+              <div class="stat-value" id="dashTopMatch">N/A</div>
+              <div class="stat-label">Top Career Match</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i data-lucide="check-circle2"></i>
+            </div>
+            <div>
+              <div class="stat-value" id="dashMilestones">0 / 0</div>
+              <div class="stat-label">Roadmap Tasks Complete</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-sections">
+          <!-- Main Dashboard Action Card -->
+          <div class="glass-card" id="dashMainCard">
+            <!-- Dynamic Dashboard content loaded via JS -->
+            <div class="empty-state-view">
+              <div class="empty-state-icon">
+                <i data-lucide="help-circle"></i>
+              </div>
+              <h3 class="empty-state-title">Profile Incomplete</h3>
+              <p class="empty-state-desc">You haven't completed your career and skill assessment yet. Take a quick
+                3-minute quiz to discover personalized roadmap matches.</p>
+              <button class="btn btn-primary" onclick="navigateToSection('assessment')">
+                <span>Start Assessment</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Side Dashboard Quick Info -->
+          <div class="glass-card">
+            <h3 style="font-family: var(--font-display); margin-bottom: 1.25rem; font-size: 1.2rem;">Quick Skill Matrix
+            </h3>
+            <div class="chart-wrapper">
+              <canvas id="dashboardRadarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ASSESSMENT VIEW -->
+      <section id="assessment" class="content-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Skill Assessment</h1>
+            <p class="section-subtitle">Rate your interests and competencies to unlock customized career matches and
+              timelines.</p>
+          </div>
+        </div>
+
+        <div class="glass-card assessment-wizard">
+
+          <!-- Wizard Steps Progress Bar -->
+          <div class="wizard-progress">
+            <div class="wizard-steps-indicators">
+              <div class="wizard-progress-bar" id="wizardProgressBar"></div>
+              <div class="step-dot active" data-step="1">1</div>
+              <div class="step-dot" data-step="2">2</div>
+              <div class="step-dot" data-step="3">3</div>
+              <div class="step-dot" data-step="4">4</div>
+            </div>
+            <div class="wizard-labels">
+              <span>Academics</span>
+              <span>Interests</span>
+              <span>Competencies</span>
+              <span>Review</span>
+            </div>
+          </div>
+
+          <!-- Wizard Step 1: Academics & Profile -->
+          <div class="wizard-step active" id="wizardStep1">
+            <p class="quiz-instruction">Tell us about yourself and your academic background. This helps narrow down
+              suitable course categories and certifications.</p>
+            <div class="skills-input-grid">
+              <div class="select-container">
+                <label class="select-label" for="studentNameInput">Full Name</label>
+                <input type="text" id="studentNameInput" class="styled-input" placeholder="Enter your name"
+                  value="Student Pilot">
+              </div>
+            </div>
+            <div class="academic-inputs-grid">
+              <div class="select-container">
+                <label class="select-label" for="academicMajor">Current/Preferred Major</label>
+                <select id="academicMajor" class="styled-select">
+                  <option value="computerScience">Computer Science & Programming</option>
+                  <option value="designArts">Fine Arts, Media, or Product Design</option>
+                  <option value="businessCommerce">Business, Finance, or Management</option>
+                  <option value="mathStats">Advanced Mathematics & Statistics</option>
+                </select>
+              </div>
+
+              <div class="select-container">
+                <label class="select-label" for="studentGPA">Cumulative CGPA Range</label>
+                <select id="studentGPA" class="styled-select">
+                  <option value="9-10">9.0 - 10.0 (Outstanding)</option>
+                  <option value="8-9">8.0 - 8.9 (Excellent)</option>
+                  <option value="7-8">7.0 - 7.9 (Very Good)</option>
+                  <option value="6-7">6.0 - 6.9 (Good / Average)</option>
+                  <option value="below-6">Below 6.0</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wizard Step 2: Interests -->
+          <div class="wizard-step" id="wizardStep2">
+            <p class="quiz-instruction">Rate your interest level in the following activities on a scale of 0 (No
+              interest) to 10 (Passionate). Be honest!</p>
+            <div class="skills-input-grid" id="interestsSlidersContainer">
+              <!-- Dynamically populated via JS from data.js -->
+            </div>
+          </div>
+
+          <!-- Wizard Step 3: Competencies -->
+          <div class="wizard-step" id="wizardStep3">
+            <p class="quiz-instruction">Rate your self-assessed strength in each skill competency area from 0 (Novice)
+              to 10 (Advanced expert).</p>
+            <div class="skills-input-grid" id="competenciesSlidersContainer">
+              <!-- Dynamically populated via JS from data.js -->
+            </div>
+          </div>
+
+          <!-- Wizard Step 4: Final Review -->
+          <div class="wizard-step" id="wizardStep4">
+            <p class="quiz-instruction">All fields have been filled. Review your parameters below and finalize to
+              generate your analysis report.</p>
+            <div class="glass-card"
+              style="background: rgba(255, 255, 255, 0.015); margin-bottom: 2rem; border-color: rgba(255, 255, 255, 0.04);">
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem;">
+                <div>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Name:</span>
+                  <p style="font-weight: 600; margin-top: 2px;" id="reviewName">Student Pilot</p>
+                </div>
+                <div>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Academic Domain:</span>
+                  <p style="font-weight: 600; margin-top: 2px;" id="reviewMajor">Computer Science</p>
+                </div>
+                <div>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Highest Interests:</span>
+                  <p style="font-weight: 600; margin-top: 2px; color: var(--color-primary);" id="reviewInterests">None
+                  </p>
+                </div>
+                <div>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Top Competencies:</span>
+                  <p style="font-weight: 600; margin-top: 2px; color: var(--color-secondary);" id="reviewCompetencies">
+                    None</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wizard Buttons -->
+          <div class="wizard-actions">
+            <button class="btn btn-secondary" id="btnQuizPrev" disabled>
+              <i data-lucide="arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <button class="btn btn-primary" id="btnQuizNext">
+              <span>Next Step</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. CAREER RECOMMENDATIONS VIEW -->
+      <section id="recommendations" class="content-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Career Matches</h1>
+            <p class="section-subtitle">Calculated based on your interests, academic focus, and self-reported skills
+              matrix.</p>
+          </div>
+        </div>
+
+        <!-- Empty State Container when assessment not taken -->
+        <div class="glass-card" id="recsEmptyState">
+          <div class="empty-state-view">
+            <div class="empty-state-icon">
+              <i data-lucide="lock"></i>
+            </div>
+            <h3 class="empty-state-title">Recommendations Locked</h3>
+            <p class="empty-state-desc">You need to complete the skill assessment first so our engine can calculate your
+              compatibility scores.</p>
+            <button class="btn btn-primary" onclick="navigateToSection('assessment')">
+              <span>Go to Assessment</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Content (Hidden until assessment is calculated) -->
+        <div class="recommendations-grid" id="recsContent" style="display: none;">
+          <!-- Left side tabs list -->
+          <div class="career-options-sidebar" id="recsSidebarList">
+            <!-- Dynamically populated buttons -->
+          </div>
+
+          <!-- Right side details panel -->
+          <div class="glass-card career-details-panel">
+            <div class="career-detail-title-row">
+              <div>
+                <h2 class="career-main-title" id="recDetailsTitle">Software Developer</h2>
+                <span class="career-main-category" id="recDetailsCategory">Technology</span>
+              </div>
+              <div class="career-match-badge-large" id="recDetailsMatch">95% Match</div>
+            </div>
+
+            <p class="career-detail-desc" id="recDetailsDesc">Detailed career description goes here.</p>
+
+            <div class="visual-skills-row">
+              <div class="glass-card" style="background: rgba(0,0,0,0.2);">
+                <h4 style="font-family: var(--font-display); margin-bottom: 1rem;">Skill Comparison</h4>
+                <div class="chart-wrapper">
+                  <canvas id="recRadarChart"></canvas>
+                </div>
+              </div>
+
+              <div class="glass-card" style="background: rgba(0,0,0,0.2);">
+                <h4 style="font-family: var(--font-display); margin-bottom: 1rem;">In-Demand Technologies</h4>
+                <div class="skills-capsules-list" id="recTechCapsules">
+                  <!-- Populated dynamically -->
+                </div>
+
+                <h4 style="font-family: var(--font-display); margin-top: 2rem; margin-bottom: 1rem;">Recommended
+                  Certifications</h4>
+                <div class="certifications-section" id="recCertsList">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+              <button class="btn btn-primary" id="btnSelectActiveRoadmap">
+                <span>View Learning Roadmap</span>
+                <i data-lucide="map"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LEARNING ROADMAP VIEW -->
+      <section id="roadmap" class="content-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Learning Roadmap</h1>
+            <p class="section-subtitle">Follow this step-by-step learning guide to prepare for your target career role.
+            </p>
+          </div>
+        </div>
+
+        <!-- Empty State Container when assessment not taken -->
+        <div class="glass-card" id="roadmapEmptyState">
+          <div class="empty-state-view">
+            <div class="empty-state-icon">
+              <i data-lucide="lock"></i>
+            </div>
+            <h3 class="empty-state-title">Roadmap Locked</h3>
+            <p class="empty-state-desc">You need to complete the skill assessment first to generate roadmaps matching
+              your recommended careers.</p>
+            <button class="btn btn-primary" onclick="navigateToSection('assessment')">
+              <span>Go to Assessment</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Roadmap Display -->
+        <div class="roadmap-container" id="roadmapContent" style="display: none;">
+          <div class="glass-card roadmap-header-card">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Target Career Path</span>
+              <select id="roadmapCareerSelector" class="styled-select" style="min-width: 250px;">
+                <!-- Populated dynamically with matches -->
+              </select>
+            </div>
+
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Roadmap Progress</span>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div
+                  style="width: 150px; height: 8px; background: var(--card-border); border-radius: 4px; overflow: hidden; position: relative;">
+                  <div id="roadmapProgressBarInner"
+                    style="height: 100%; width: 0%; background: linear-gradient(to right, var(--color-primary), var(--color-success)); transition: width 0.3s ease;">
+                  </div>
+                </div>
+                <span id="roadmapProgressText"
+                  style="font-weight: 700; color: var(--color-success); font-family: var(--font-display);">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Timeline Stages -->
+          <div class="roadmap-timeline" id="roadmapTimelineContainer">
+            <!-- Dynamic stages from JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. INDUSTRY TRENDS VIEW -->
+      <section id="trends" class="content-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Industry Trend Analysis</h1>
+            <p class="section-subtitle">Real-time market insights, salary distributions, hiring growth rates, and top
+              technical requirements.</p>
+          </div>
+        </div>
+
+        <!-- Empty State Container when assessment not taken -->
+        <div class="glass-card" id="trendsEmptyState">
+          <div class="empty-state-view">
+            <div class="empty-state-icon">
+              <i data-lucide="lock"></i>
+            </div>
+            <h3 class="empty-state-title">Trend Insights Locked</h3>
+            <p class="empty-state-desc">Take the skill assessment first to map market analytics against your matching
+              career trajectories.</p>
+            <button class="btn btn-primary" onclick="navigateToSection('assessment')">
+              <span>Go to Assessment</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Trends Dashboard Layout -->
+        <div class="trends-container" id="trendsContent" style="display: none;">
+          <div class="trends-charts-row">
+            <!-- Salary Ranges Chart -->
+            <div class="glass-card">
+              <h3 style="font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 1.25rem;">Hiring Demand
+                Index & Growth Rate</h3>
+              <div class="chart-wrapper" style="height: 250px;">
+                <canvas id="trendDemandChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Key Market Indicators -->
+            <div class="glass-card trend-metric-card">
+              <span class="trend-metric-title">Target Career Indicators</span>
+              <h2 id="trendActiveTitle" style="font-family: var(--font-display); font-size: 1.3rem;">Career</h2>
+
+              <div class="trend-metric-grid">
+                <div class="metric-mini-box">
+                  <div class="metric-mini-num" id="trendAvgSalary">₹0</div>
+                  <div class="metric-mini-label">Median Salary</div>
+                </div>
+                <div class="metric-mini-box">
+                  <div class="metric-mini-num" id="trendGrowth">+0%</div>
+                  <div class="metric-mini-label">YoY Growth</div>
+                </div>
+              </div>
+
+              <h3
+                style="font-family: var(--font-display); font-size: 1rem; margin-top: 0.5rem; margin-bottom: 0.25rem;">
+                Demand Capsules</h3>
+              <div class="skills-capsules-list" id="trendActiveSkills">
+                <!-- Capsules of key techs -->
+              </div>
+            </div>
+          </div>
+
+          <div class="trends-full-row">
+            <!-- Salary Comparison Bar Chart -->
+            <div class="glass-card">
+              <h3 style="font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 1.25rem;">Median Salary
+                Across Fields</h3>
+              <div class="chart-wrapper" style="height: 250px;">
+                <canvas id="trendSalaryChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Top Hiring Employers -->
+            <div class="glass-card">
+              <h3 style="font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 1.25rem;">Top Hiring
+                Leaders</h3>
+              <p class="section-subtitle" style="margin-bottom: 1rem;">Organizations with active postings and strategic
+                hiring initiatives.</p>
+              <div class="employer-list" id="trendEmployersList">
+                <!-- Dynamic employers -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- JavaScript Application Files -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
